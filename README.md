@@ -127,3 +127,6 @@ iot-cicd-testing-framework/
 ├── test_runner.py
 └── README.md
 ```
+
+## ШІ
+ШІ під час виконання завдання не використовувався. 
