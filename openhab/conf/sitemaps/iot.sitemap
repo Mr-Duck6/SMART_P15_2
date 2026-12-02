@@ -1,0 +1,11 @@
+sitemap iot label="IoT Cold Storage" {
+    Frame label="Chamber 1" {
+        Text item=Chamber1_Temperature
+        Text item=Chamber1_Door
+        Switch item=Compressor1
+    }
+    Frame label="Power and alerts" {
+        Text item=Power_Available
+        Text item=System_Alert
+    }
+}

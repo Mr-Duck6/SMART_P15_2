@@ -1,0 +1,5 @@
+Number:Temperature Chamber1_Temperature "Chamber 1 temperature [%.1f °C]"
+Contact Chamber1_Door "Chamber 1 door"
+Switch Power_Available "Power available"
+Switch Compressor1 "Chamber 1 compressor"
+String System_Alert "System alert"

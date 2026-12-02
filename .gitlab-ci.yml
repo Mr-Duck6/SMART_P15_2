@@ -1,0 +1,29 @@
+image: python:3.12
+
+stages:
+  - test
+  - report
+
+variables:
+  PIP_CACHE_DIR: "$CI_PROJECT_DIR/.cache/pip"
+
+cache:
+  paths:
+    - .cache/pip/
+
+before_script:
+  - pip install -r requirements.txt
+
+pytest:
+  stage: test
+  script:
+    - python test_runner.py
+  artifacts:
+    when: always
+    paths:
+      - reports/coverage/
+      - reports/coverage.xml
+    reports:
+      coverage_report:
+        coverage_format: cobertura
+        path: reports/coverage.xml
