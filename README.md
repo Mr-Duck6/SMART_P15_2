@@ -1,10 +1,6 @@
-# IoT CI/CD Testing Framework
+# IoT CI/CD Testing Framewor
 
-Практична робота 15.2 — CI/CD Pipeline для IoT, варіант 2: Testing Framework.
-
-## 1. Призначення
-
-Проєкт демонструє комплексне тестування IoT-системи моніторингу фармацевтичного складу з холодильною камерою. Фізичні пристрої не потрібні: сенсори, двері, живлення та часові події моделюються програмно.
+## Призначення
 
 Реалізовано:
 - unit-тести правил температури, дверей та живлення;
@@ -16,7 +12,7 @@
 - CI у GitHub Actions; додатково наведено GitLab CI;
 - базові OpenHAB Items та Sitemap для демонстрації UI.
 
-## 2. Архітектура тестування
+## Архітектура тестування
 
 | Рівень | Розташування | Що перевіряється |
 |---|---|---|
@@ -25,19 +21,17 @@
 | Simulation | `tests/simulation/` | Віртуальні пристрої, часові події, відмови |
 | Performance | `tests/performance/` | Час реакції, навантаження, пам'ять |
 
-Основна логіка знаходиться у `src/iot_framework/engine.py`. Симулятор подій — `simulator.py`. Тестовий runner — `test_runner.py`.
-
-## 3. Каталог тестових сценаріїв
+## Каталог тестових сценаріїв
 
 ### Unit tests
 - температура в межах +2...+8 °C не викликає тривогу;
 - температура нижче +2 °C або вище +8 °C понад 5 хвилин створює порушення;
 - рівно +2 °C та +8 °C є допустимими межами;
 - відновлення температури скидає таймер;
-- двері відкриті понад 2 хвилини — попередження;
-- двері відкриті понад 5 хвилин — тривога;
+- двері відкриті понад 2 хвилини - попередження;
+- двері відкриті понад 5 хвилин - тривога;
 - закриття дверей скидає таймер;
-- втрата живлення створює повідомлення «Не відчиняти камери»;
+- втрата живлення створює повідомлення "Не відчиняти камери";
 - тривалість відключення живлення вимірюється.
 
 ### Integration tests
@@ -56,120 +50,45 @@
 - 5 000 циклів перемикання живлення;
 - перевірка використання пам'яті процесом.
 
-## 4. Встановлення та запуск локально
-
-Потрібні Python 3.12+, Git та VS Code.
-
-### Windows PowerShell
-
-```powershell
-# 1. Створити та активувати віртуальне середовище
+## Встановлення та запуск локально
 py -3.12 -m venv .venv
 .\.venv\Scripts\Activate.ps1
 
-# 2. Встановити залежності
 python -m pip install --upgrade pip
 pip install -r requirements.txt
 
-# 3. Запустити повний набір тестів та coverage
 python test_runner.py
-```
 
-Якщо PowerShell блокує активацію середовища:
-
-```powershell
-Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
-.\.venv\Scripts\Activate.ps1
-```
-
-Альтернатива без активації:
-
-```powershell
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe test_runner.py
-```
-
-### Окремі категорії
-
-```powershell
-pytest -m unit -v
-pytest -m integration -v
-pytest -m simulation -v
-pytest -m performance -v
-```
 
 ### Звіт покриття
 
-Після `python test_runner.py` відкрийте:
+Після python test_runner.py:
+- `reports/coverage/index.html` інтерактивний HTML-звіт;
+- `reports/coverage.xml` XML для CI/Codecov.
 
-- `reports/coverage/index.html` — інтерактивний HTML-звіт;
-- `reports/coverage.xml` — XML для CI/Codecov.
 
-Альтернативний запуск:
-
-```powershell
-pytest --cov=iot_framework --cov-report=term-missing --cov-report=html
-```
-
-## 5. Docker та OpenHAB
-
-Тестовий набір не залежить від запущеного OpenHAB або MQTT — його можна виконати повністю локально. Docker Compose надає додаткове середовище для демонстрації інтеграції.
+## Docker та OpenHAB
+Тестовий набір не залежить від запущеного OpenHAB або MQTT - його можна виконати повністю локально. Docker Compose надає додаткове середовище для демонстрації інтеграції.
 
 Запуск:
-
-```powershell
 docker compose up -d
 docker compose ps
-```
-
 OpenHAB UI: http://localhost:8080
 
-Перший запуск OpenHAB може тривати кілька хвилин. Після перевірки:
+## GitHub Actions CI
+1. Створити GitHub repository.
+2. Додати всі файли проєкту та виконавиконати push у main.
+3. Відкрити Actions.
+5. Артефакт coverage-report можна завантажити зі сторінки запуску workflow.
 
-```powershell
-docker compose logs -f openhab
-docker compose down
-```
 
-Для видалення також іменованих томів (увага: буде видалено дані OpenHAB):
+## Codecov
+Workflow створює reports/coverage.xml і передає його до Codecov. Для публічного репозиторію можна підключити його на https://app.codecov.io/. Для приватного репозиторію додайте секрет CODECOV_TOKEN у GitHub: Settings -> Secrets and variables -> Actions.
 
-```powershell
-docker compose down -v
-```
+## GitLab CI
+Файл .gitlab-ci.yml містить альтернативний pipeline. Якщо використовується GitLab, імпортуйте репозиторій і запустіть pipeline у вкладці Build -> Pipelines. Для одного репозиторію достатньо використовувати одну CI платформу — GitHub Actions або GitLab CI.
 
-MQTT broker доступний на `localhost:1883`. У цій навчальній конфігурації анонімний доступ увімкнено лише для локального тестового середовища.
-
-## 6. GitHub Actions CI
-
-1. Створіть GitHub repository.
-2. Додайте всі файли проєкту та виконайте push у `main`.
-3. Відкрийте вкладку **Actions**.
-4. Workflow `IoT Testing Framework CI` автоматично встановить Python, залежності, запустить тести та сформує coverage.
-5. Артефакт `coverage-report` можна завантажити зі сторінки запуску workflow.
-
-Команди Git:
-
-```powershell
-git init
-git add .
-git commit -m "Initial IoT testing framework"
-git branch -M main
-git remote add origin https://github.com/USERNAME/REPOSITORY.git
-git push -u origin main
-```
-
-Замініть URL на адресу власного GitHub repository.
-
-## 7. Codecov
-
-Workflow створює `reports/coverage.xml` і передає його до Codecov. Для публічного репозиторію можна підключити його на https://app.codecov.io/. Для приватного репозиторію додайте секрет `CODECOV_TOKEN` у GitHub: Settings → Secrets and variables → Actions. Потім за потреби додайте `token: ${{ secrets.CODECOV_TOKEN }}` до кроку Codecov у `.github/workflows/ci.yml`.
-
-## 8. GitLab CI
-
-Файл `.gitlab-ci.yml` містить альтернативний pipeline. Якщо використовується GitLab, імпортуйте репозиторій і запустіть pipeline у вкладці **Build → Pipelines**. Для одного репозиторію достатньо використовувати одну CI платформу — GitHub Actions або GitLab CI.
-
-## 9. Структура репозиторію
-
+## Структура репозиторію
 ```text
 iot-cicd-testing-framework/
 ├── .github/
@@ -208,7 +127,3 @@ iot-cicd-testing-framework/
 ├── test_runner.py
 └── README.md
 ```
-
-## 10. Примітки щодо меж демонстрації
-
-Це автономний навчальний testing framework: тести перевіряють Python-модель логіки IoT-правил, а OpenHAB конфігурація демонструє структуру Items та Sitemap. Поточний pipeline не виконує автоматичне керування OpenHAB через REST API і не перевіряє реальні MQTT-повідомлення брокера. Це можна додати як окремий розширений рівень інтеграційного тестування.
